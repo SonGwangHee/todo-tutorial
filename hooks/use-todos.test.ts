@@ -128,6 +128,159 @@ describe("useTodos 카테고리", () => {
   });
 });
 
+describe("useTodos 토글/삭제", () => {
+  it("toggleTodo는 해당 id의 completed만 반전시키고 다른 항목은 영향받지 않는다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("할일1");
+      result.current.addTodo("할일2");
+    });
+    // addTodo는 앞쪽에 추가하므로 순서는 [할일2, 할일1]
+    const id2 = result.current.todos[0].id;
+    const id1 = result.current.todos[1].id;
+
+    act(() => {
+      result.current.toggleTodo(id1);
+    });
+
+    expect(result.current.todos.find((t) => t.id === id1)?.completed).toBe(
+      true
+    );
+    expect(result.current.todos.find((t) => t.id === id2)?.completed).toBe(
+      false
+    );
+  });
+
+  it("deleteTodo는 해당 id만 제거하고 나머지 항목의 순서를 유지한다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("할일1");
+      result.current.addTodo("할일2");
+      result.current.addTodo("할일3");
+    });
+    // 순서: [할일3, 할일2, 할일1]
+    const targetId = result.current.todos[1].id; // 할일2
+
+    act(() => {
+      result.current.deleteTodo(targetId);
+    });
+
+    expect(result.current.todos.map((t) => t.text)).toEqual([
+      "할일3",
+      "할일1",
+    ]);
+  });
+
+  it("toggleTodo/deleteTodo 결과는 localStorage에도 반영된다", async () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("할일1");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.toggleTodo(id);
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem("todos") ?? "[]");
+      expect(stored[0]?.completed).toBe(true);
+    });
+
+    act(() => {
+      result.current.deleteTodo(id);
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem("todos") ?? "[]");
+      expect(stored).toEqual([]);
+    });
+  });
+});
+
+describe("useTodos editTodo", () => {
+  it("빈 문자열로 편집하면 해당 항목이 삭제된다", () => {
+    const { result } = renderHook(() => useTodos());
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "");
+    });
+
+    expect(result.current.todos).toEqual([]);
+  });
+
+  it("공백만 있는 문자열로 편집해도 해당 항목이 삭제된다", () => {
+    const { result } = renderHook(() => useTodos());
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "   ");
+    });
+
+    expect(result.current.todos).toEqual([]);
+  });
+
+  it("빈 문자열로 편집해 삭제된 결과가 localStorage에도 반영된다", async () => {
+    const { result } = renderHook(() => useTodos());
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "");
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem("todos") ?? "[]");
+      expect(stored).toEqual([]);
+    });
+  });
+
+  it("앞뒤 공백은 trim되어 저장된다", () => {
+    const { result } = renderHook(() => useTodos());
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+    const id = result.current.todos[0].id;
+
+    act(() => {
+      result.current.editTodo(id, "  수정본  ");
+    });
+
+    expect(result.current.todos[0].text).toBe("수정본");
+  });
+
+  it("다른 항목은 영향받지 않고 대상 항목만 텍스트가 바뀐다", () => {
+    const { result } = renderHook(() => useTodos());
+    act(() => {
+      result.current.addTodo("할일1");
+      result.current.addTodo("할일2");
+    });
+    // 순서: [할일2, 할일1]
+    const targetId = result.current.todos[1].id; // 할일1
+
+    act(() => {
+      result.current.editTodo(targetId, "수정됨");
+    });
+
+    expect(result.current.todos.map((t) => t.text)).toEqual([
+      "할일2",
+      "수정됨",
+    ]);
+  });
+});
+
 describe("useTodos 손상 데이터 보호", () => {
   it("파싱할 수 없는 저장값을 빈 배열로 덮어쓰지 않는다", async () => {
     localStorage.setItem("todos", "{이건 JSON이 아님");

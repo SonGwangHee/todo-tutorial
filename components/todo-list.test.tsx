@@ -135,6 +135,76 @@ describe("TodoList 검증 체크리스트", () => {
   });
 });
 
+describe("Todo 편집", () => {
+  it("더블클릭 → 텍스트 수정 후 Enter → 목록에 반영된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    await user.dblClick(screen.getByText("장보기"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    expect(input).toHaveValue("장보기");
+
+    await user.clear(input);
+    await user.type(input, "장보기 완료{Enter}");
+
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument();
+    expect(await screen.findByText("장보기 완료")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("편집 중 Escape → 원래 텍스트로 복원되고 목록은 변경되지 않는다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    await user.dblClick(screen.getByText("장보기"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    await user.clear(input);
+    await user.type(input, "취소될 텍스트");
+    await user.keyboard("{Escape}");
+
+    expect(screen.getByText("장보기")).toBeInTheDocument();
+    expect(screen.queryByText("취소될 텍스트")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("편집 중 텍스트를 모두 지우고 Enter → 해당 항목이 삭제된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    await user.dblClick(screen.getByText("장보기"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    await user.clear(input);
+    await user.keyboard("{Enter}");
+
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(/아직 할 일이 없습니다/)
+    ).toBeInTheDocument();
+  });
+
+  it("편집 중 포커스를 벗어나면(blur) 자동으로 커밋된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    await user.dblClick(screen.getByText("장보기"));
+    const input = screen.getByRole("textbox", { name: "할 일 편집" });
+    await user.clear(input);
+    await user.type(input, "blur로 저장");
+    await user.tab();
+
+    expect(await screen.findByText("blur로 저장")).toBeInTheDocument();
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument();
+  });
+});
+
 describe("Todo 필터링", () => {
   it("'전체' 필터 선택 → 5개 모두 표시", async () => {
     const user = userEvent.setup();
