@@ -1,7 +1,8 @@
 "use client";
 
 import { TODO_FILTERS, type TodoFilter } from "@/lib/types";
-import { Button } from "@/components/ui/button";
+import { SegmentedGroup } from "@/components/segmented-group";
+import { useLanguage } from "@/components/language-provider";
 
 interface TodoFilterProps {
   value: TodoFilter;
@@ -9,24 +10,18 @@ interface TodoFilterProps {
 }
 
 export function TodoFilter({ value, onChange }: TodoFilterProps) {
+  const { t } = useLanguage();
+  const options = TODO_FILTERS.map((item) => ({
+    value: item.value,
+    label: t(`filter.${item.value}`),
+  }));
+
   return (
-    <div role="radiogroup" aria-label="필터" className="flex gap-1">
-      {TODO_FILTERS.map((item) => {
-        const selected = item.value === value;
-        return (
-          <Button
-            key={item.value}
-            type="button"
-            size="sm"
-            variant={selected ? "default" : "outline"}
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(item.value)}
-          >
-            {item.label}
-          </Button>
-        );
-      })}
-    </div>
+    <SegmentedGroup
+      value={value}
+      onChange={onChange}
+      options={options}
+      ariaLabel={t("todoFilter.label")}
+    />
   );
 }

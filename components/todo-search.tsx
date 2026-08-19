@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/components/language-provider";
 
 interface TodoSearchProps {
   value: string;
@@ -8,13 +9,15 @@ interface TodoSearchProps {
 }
 
 export function TodoSearch({ value, onChange }: TodoSearchProps) {
+  const { t } = useLanguage();
+
   return (
     <Input
       type="search"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      placeholder="제목으로 검색"
-      aria-label="검색"
+      placeholder={t("todoSearch.placeholder")}
+      aria-label={t("todoSearch.label")}
     />
   );
 }

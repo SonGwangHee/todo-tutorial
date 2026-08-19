@@ -14,8 +14,10 @@ import { TodoCategoryFilter } from "@/components/todo-category-filter";
 import { TodoSort } from "@/components/todo-sort";
 import { TodoSearch } from "@/components/todo-search";
 import { TodoItem } from "@/components/todo-item";
+import { useLanguage } from "@/components/language-provider";
 
 export function TodoList() {
+  const { t } = useLanguage();
   const { todos, loaded, addTodo, toggleTodo, deleteTodo, editTodo } =
     useTodos();
   const [filter, setFilter] = useState<TodoFilterValue>("all");
@@ -50,7 +52,7 @@ export function TodoList() {
 
       {loaded && visibleTodos.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          아직 할 일이 없습니다. 위에 입력해 추가해보세요.
+          {t("todoList.empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

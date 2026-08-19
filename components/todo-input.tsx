@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useLanguage } from "@/components/language-provider";
 
 interface TodoInputProps {
   onAdd: (
@@ -28,6 +29,7 @@ interface TodoInputProps {
 }
 
 export function TodoInput({ onAdd }: TodoInputProps) {
+  const { t } = useLanguage();
   const [value, setValue] = useState("");
   const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
   const [dueDate, setDueDate] = useState("");
@@ -48,26 +50,30 @@ export function TodoInput({ onAdd }: TodoInputProps) {
     <form onSubmit={handleSubmit}>
       <Card>
         <CardHeader>
-          <CardTitle>할 일 추가</CardTitle>
+          <CardTitle>{t("todoInput.title")}</CardTitle>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-3">
           <Input
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="할 일을 입력하고 Enter를 누르세요"
-            aria-label="새 할 일"
+            placeholder={t("todoInput.placeholder")}
+            aria-label={t("todoInput.newTodoLabel")}
           />
 
           <Input
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            aria-label="마감일"
+            aria-label={t("todoInput.dueDateLabel")}
             className="w-auto"
           />
 
-          <div role="radiogroup" aria-label="우선순위" className="flex gap-1">
+          <div
+            role="radiogroup"
+            aria-label={t("todoInput.priorityLabel")}
+            className="flex gap-1"
+          >
             {PRIORITIES.map((item) => {
               const selected = item.value === priority;
               return (
@@ -78,15 +84,20 @@ export function TodoInput({ onAdd }: TodoInputProps) {
                   variant={selected ? "default" : "outline"}
                   role="radio"
                   aria-checked={selected}
+                  className="rounded-full"
                   onClick={() => setPriority(item.value)}
                 >
-                  {item.label}
+                  {t(`priority.${item.value}`)}
                 </Button>
               );
             })}
           </div>
 
-          <div role="radiogroup" aria-label="카테고리" className="flex gap-1">
+          <div
+            role="radiogroup"
+            aria-label={t("todoInput.categoryLabel")}
+            className="flex gap-1"
+          >
             <Button
               type="button"
               size="sm"
@@ -95,7 +106,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
               aria-checked={category === undefined}
               onClick={() => setCategory(undefined)}
             >
-              없음
+              {t("todoInput.categoryNone")}
             </Button>
             {CATEGORIES.map((item) => {
               const selected = item.value === category;
@@ -109,7 +120,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
                   aria-checked={selected}
                   onClick={() => setCategory(item.value)}
                 >
-                  {item.label}
+                  {t(`category.${item.value}`)}
                 </Button>
               );
             })}
@@ -118,7 +129,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
 
         <CardFooter>
           <Button type="submit" className="w-full">
-            추가
+            {t("todoInput.addButton")}
           </Button>
         </CardFooter>
       </Card>

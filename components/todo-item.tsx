@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 interface TodoItemProps {
   todo: Todo;
@@ -21,6 +22,7 @@ interface TodoItemProps {
 }
 
 export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(todo.text);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +69,11 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
       <Checkbox
         checked={todo.completed}
         onCheckedChange={() => onToggle(todo.id)}
-        aria-label={todo.completed ? "완료 취소" : "완료로 표시"}
+        aria-label={
+          todo.completed
+            ? t("todoItem.completeUndo")
+            : t("todoItem.completeMark")
+        }
       />
 
       {editing ? (
@@ -78,7 +84,7 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           onKeyDown={handleKeyDown}
           onBlur={commit}
           className="h-7 flex-1"
-          aria-label="할 일 편집"
+          aria-label={t("todoItem.editLabel")}
         />
       ) : (
         <span
@@ -105,7 +111,7 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
             category.badgeClass
           )}
         >
-          {category.label}
+          {t(`category.${category.value}`)}
         </span>
       )}
 
@@ -115,7 +121,7 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           priority.badgeClass
         )}
       >
-        {priority.label}
+        {t(`priority.${priority.value}`)}
       </span>
 
       <Button
@@ -124,7 +130,7 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
         size="icon"
         className="size-7 shrink-0 text-muted-foreground hover:text-destructive"
         onClick={() => onDelete(todo.id)}
-        aria-label="삭제"
+        aria-label={t("todoItem.deleteLabel")}
       >
         <XIcon />
       </Button>

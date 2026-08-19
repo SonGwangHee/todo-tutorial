@@ -20,9 +20,9 @@ describe("TodoFilter", () => {
     // 선택된 버튼은 checked + active(default) 스타일
     expect(completed).toBeChecked();
     expect(completed).toHaveAttribute("data-variant", "default");
-    // 선택되지 않은 버튼은 unchecked + outline 스타일
+    // 선택되지 않은 버튼은 unchecked + ghost 스타일
     expect(all).not.toBeChecked();
-    expect(all).toHaveAttribute("data-variant", "outline");
+    expect(all).toHaveAttribute("data-variant", "ghost");
   });
 
   it("필터를 클릭하면 해당 값으로 onChange를 호출한다", async () => {
