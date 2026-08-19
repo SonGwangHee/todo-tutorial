@@ -2,7 +2,7 @@ export type Locale = "ko" | "en";
 
 export const translations = {
   ko: {
-    "app.title": "오늘의 할일",
+    "app.title": "오늘 뭐 할까요?",
     "app.darkModeHintBefore": "(",
     "app.darkModeHintAfter": " 키를 눌러 다크모드 전환)",
     "app.languageToggleLabel": "언어 전환",
@@ -38,7 +38,7 @@ export const translations = {
     "sort.due": "마감일순",
   },
   en: {
-    "app.title": "Today's Tasks",
+    "app.title": "What shall we do today?",
     "app.darkModeHintBefore": "(Press ",
     "app.darkModeHintAfter": " to toggle dark mode)",
     "app.languageToggleLabel": "Switch language",
